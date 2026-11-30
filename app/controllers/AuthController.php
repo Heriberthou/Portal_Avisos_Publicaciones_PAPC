@@ -57,6 +57,11 @@ final class AuthController
      * @return Respuesta Redirección si tuvo éxito; formulario con error si no.
      * @throws ExcepcionHttp 400 si hay parámetros no permitidos.
      */
+    // [REPASO EXAMEN] ¿Dónde autenticas a los usuarios? AQUÍ.
+    // Autenticar = comprobar que quien entra es quien dice ser.
+    // Flujo: recibe el POST -> valida (ValidadorEntrada) -> coordina (ServicioAutenticacion)
+    //        -> consulta la base (UsuarioModel) -> regresa una Respuesta (redirige o muestra error).
+    // No devuelvo JSON: devuelvo una página, porque el portal se renderiza en el servidor.
     public function procesarLogin(?array $usuarioActual, array $datosFormulario): Respuesta
     {
         $this->exigirCamposPermitidos($datosFormulario, ValidadorEntrada::CAMPOS_LOGIN, 'login', $this->auditoriaModel);

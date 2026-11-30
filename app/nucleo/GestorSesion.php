@@ -126,6 +126,11 @@ final class GestorSesion
      *        factor (obligatorio para roles administrativos).
      * @return void
      */
+    // [REPASO EXAMEN] ¿Cómo creas y proteges la sesión? AQUÍ.
+    // session_regenerate_id(true): genera un ID nuevo al entrar, para evitar fijación de sesión
+    // (un ID viejo que alguien conociera deja de servir).
+    // La cookie es HttpOnly (no se lee con JavaScript -> protege de XSS) y SameSite (protege de CSRF).
+    // La sesión expira por inactividad: el tiempo se lee de .env con obtenerTiempoInactividadSegundos().
     public function crearSesion(array $usuario, bool $segundoFactorCompletado = false): void
     {
         self::iniciarSesionPhp();

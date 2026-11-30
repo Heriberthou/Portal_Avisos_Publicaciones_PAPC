@@ -87,6 +87,10 @@ final class UsuarioModel
      * @param string $correoElectronico Correo normalizado.
      * @return array<string, mixed>|null Fila o null si no existe.
      */
+    // [REPASO EXAMEN] ¿Dónde consultas la base y dónde enlazas el correo? AQUÍ.
+    // El correo se enlaza como PARÁMETRO preparado (:correoElectronico), nunca pegado en el texto SQL.
+    // Por eso es seguro contra inyección SQL: la base lo trata como un dato, no como una orden.
+    // El correo se compara en el WHERE; la contraseña NO: esa se compara aparte con password_verify.
     public function obtenerUsuarioPorCorreo(string $correoElectronico): ?array
     {
         $sentencia = $this->conexion->prepare(

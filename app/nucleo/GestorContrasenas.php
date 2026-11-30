@@ -49,6 +49,10 @@ final class GestorContrasenas
      * @param string $contrasena Contraseña ya validada.
      * @return string Hash con algoritmo, sal y parámetros incluidos.
      */
+    // [REPASO EXAMEN] ¿Cómo guardas las contraseñas? Con HASH, no en texto plano.
+    // Uso Argon2id (recomendado por OWASP: lento a propósito, resiste ataques con GPU).
+    // El "salt" (valor aleatorio) lo genera y lo guarda password_hash dentro del propio hash.
+    // En la base, la columna hash_contrasena_usuario empieza con argon2id, nunca la contraseña real.
     public static function generarHash(string $contrasena): string
     {
         if (self::argon2idDisponible()) {
@@ -64,6 +68,9 @@ final class GestorContrasenas
      * @param string $hashAlmacenado Hash de la base de datos.
      * @return bool true si coinciden.
      */
+    // [REPASO EXAMEN] ¿Cómo compruebas la contraseña si no la guardas? Con password_verify.
+    // Vuelve a calcular el hash de lo que escribió el usuario y lo compara con el guardado,
+    // sin necesidad de conocer la contraseña original.
     public static function verificar(string $contrasena, string $hashAlmacenado): bool
     {
         return password_verify($contrasena, $hashAlmacenado);

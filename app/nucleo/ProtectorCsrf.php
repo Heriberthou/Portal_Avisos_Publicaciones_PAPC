@@ -55,6 +55,10 @@ final class ProtectorCsrf
      *                             manipulado: arreglo, nulo, etc.).
      * @return bool true solo si es una cadena idéntica al token de sesión.
      */
+    // [REPASO EXAMEN] ¿Qué es CSRF y cómo lo proteges? AQUÍ.
+    // CSRF = cuando otra página hace que tu navegador envíe una acción sin que tú quieras.
+    // Cada formulario lleva un token único; si no coincide, rechazo la petición.
+    // Comparo con hash_equals() para evitar ataques de tiempo (timing attacks).
     public static function validarTokenCsrf(mixed $tokenRecibido): bool
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {

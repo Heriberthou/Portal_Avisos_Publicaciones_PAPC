@@ -166,6 +166,10 @@ final class ValidadorEntrada
      * @param array<mixed> $datosRecibidos Datos del formulario.
      * @return array{valido: bool, datos: array<string, string>, errores: array<string, string>, correoPrevio: string}
      */
+    // [REPASO EXAMEN] ¿Dónde validas las entradas? AQUÍ, en el SERVIDOR.
+    // Reviso: campos no vacíos, correo con formato (filter_var + FILTER_VALIDATE_EMAIL) y reglas de contraseña.
+    // Regla de oro: el JavaScript del navegador solo ayuda; se puede apagar. El servidor revalida TODO.
+    // Si desactivan el JavaScript, este validador sigue rechazando los datos mal formados.
     public static function validarDatosLogin(array $datosRecibidos): array
     {
         $correoElectronico = self::obtenerTexto($datosRecibidos, 'correo_electronico');
