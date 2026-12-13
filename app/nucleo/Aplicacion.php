@@ -66,6 +66,7 @@ final class Aplicacion
             'solicitudAccesoController' => new SolicitudAccesoController($servicioSolicitudAcceso, $gestorSesion, $auditoriaModel, $servicioCorreo),
             'activacionController'    => new ActivacionController($servicioCredenciales, $gestorSesion),
             'recuperacionController'  => new RecuperacionController($servicioCredenciales, $gestorSesion),
+            'cuentaController'        => new CuentaController($servicioCredenciales, $gestorSesion, $auditoriaModel),
             'administracionSolicitudesController' => new AdministracionSolicitudesController($servicioSolicitudAcceso, $solicitudAccesoModel, $usuarioModel, $gestorSesion),
             'adminUsuarioController'  => new AdminUsuarioController($servicioAdministracion, $usuarioModel, $auditoriaModel, $gestorSesion, $roleMiddleware),
         ];

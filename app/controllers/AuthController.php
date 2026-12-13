@@ -85,7 +85,7 @@ final class AuthController
             ServicioAutenticacion::RESULTADO_EXITO => $this->redirigirConMensaje($rutaPendiente ?? '/inicio', 'exito', 'Sesión iniciada correctamente.'),
             ServicioAutenticacion::RESULTADO_REQUIERE_SEGUNDO_FACTOR => Respuesta::redireccion('/verificar-segundo-factor'),
             ServicioAutenticacion::RESULTADO_REQUIERE_CONFIGURAR_SEGUNDO_FACTOR => Respuesta::redireccion('/configurar-segundo-factor'),
-            ServicioAutenticacion::RESULTADO_LIMITE_ALCANZADO => $this->vistaLogin($correoElectronico, self::MENSAJE_LIMITE, 429),
+            ServicioAutenticacion::RESULTADO_LIMITE_ALCANZADO => $this->vistaLimite($correoElectronico),
             default => $this->vistaLogin($correoElectronico, self::MENSAJE_CREDENCIALES_INVALIDAS, 401),
         };
     }
@@ -136,6 +136,23 @@ final class AuthController
      * @param array<string, string> $errores Errores por campo (correo_electronico, contrasena).
      * @return Respuesta Vista de login.
      */
+    /**
+     * 429 con Retry-After (Fase III, actividad 15). Si la espera es corta
+     * (retraso progresivo) se dice cuántos segundos; si es un bloqueo
+     * temporal, se ofrece recuperar la contraseña.
+     *
+     * @param string $correoPrevio Correo escrito.
+     * @return Respuesta Formulario con 429.
+     */
+    private function vistaLimite(string $correoPrevio): Respuesta
+    {
+        $segundos = max(1, $this->servicioAutenticacion->segundosParaReintentar());
+        $mensaje = $segundos < 60
+            ? sprintf('Por seguridad, espere %d segundo%s antes de volver a intentarlo.', $segundos, $segundos === 1 ? '' : 's')
+            : self::MENSAJE_LIMITE;
+        return $this->vistaLogin($correoPrevio, $mensaje, 429)->conReintentoEn($segundos);
+    }
+
     private function vistaLogin(string $correoPrevio, ?string $mensajeError, int $codigoEstado, array $errores = []): Respuesta
     {
         return Respuesta::vista('login', [

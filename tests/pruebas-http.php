@@ -52,7 +52,9 @@ return static function (MarcoPruebas $marco, BaseDatosPruebas $baseDatos, array 
         return preg_match('/^Location:\s*(\S+)/mi', $respuesta['encabezados'], $coincidencias) === 1 ? $coincidencias[1] : '';
     };
 
-    $iniciarSesionPorHttp = static function (string $correo, ?string $contrasena = null) use ($nuevoCliente, $contrasenaComun): array {
+    $iniciarSesionPorHttp = static function (string $correo, ?string $contrasena = null) use ($nuevoCliente, $contrasenaComun, $baseDatos): array {
+        // Una persona no reintenta en el mismo segundo (retraso progresivo: RATE-02).
+        $baseDatos->simularPasoDelTiempo(30);
         $cliente = $nuevoCliente();
         $respuesta = $cliente->enviar('/iniciar-sesion', [
             'token_csrf'         => $cliente->obtenerTokenDe('/iniciar-sesion'),
@@ -438,6 +440,16 @@ return static function (MarcoPruebas $marco, BaseDatosPruebas $baseDatos, array 
             MarcoPruebas::afirmar(str_contains($respuestaLimitada['cuerpo'], '¿Olvidó su contraseña?'), 'Ofrece la recuperación');
             $baseDatos->limpiarIntentos();
         });
+
+        // Fase III (actividades 11 a 15), con los identificadores del documento del docente.
+        (require __DIR__ . '/pruebas-fase3.php')($marco, [
+            'baseDatos'        => $baseDatos,
+            'nuevoCliente'     => $nuevoCliente,
+            'obtenerUbicacion' => $obtenerUbicacion,
+            'solicitarPorHttp' => $solicitarPorHttp,
+            'verificarPorHttp' => $verificarPorHttp,
+            'clientePrincipal' => $clientePrincipal,
+        ]);
     } finally {
         foreach ($tuberias as $tuberia) {
             if (is_resource($tuberia)) {

@@ -80,6 +80,16 @@ final class ServicioAutenticacion
     }
 
     /**
+     * Segundos que debe esperar quien recibió RESULTADO_LIMITE_ALCANZADO
+     * (retraso progresivo o bloqueo temporal; para el encabezado Retry-After).
+     *
+     * @return int Segundos.
+     */
+    public function segundosParaReintentar(): int
+    {
+        return $this->limitadorIntentos->segundosParaReintentar();
+    }
+    /**
      * Flujo de inicio de sesión.
      *
      * Orden: límite de intentos -> credenciales y estado -> (segundo factor
@@ -95,7 +105,7 @@ final class ServicioAutenticacion
         $huellaCorreo = $this->limitadorIntentos->calcularHuella($correoNormalizado);
 
         // El intento se reserva ANTES de comprobar la contraseña (R-06).
-        $reserva = $this->limitadorIntentos->reservarIntento(LimitadorIntentos::AMBITO_LOGIN, $correoNormalizado, $origen, MAX_INTENTOS_LOGIN, MAX_INTENTOS_LOGIN_ORIGEN);
+        $reserva = $this->limitadorIntentos->reservarIntento(LimitadorIntentos::AMBITO_LOGIN, $correoNormalizado, $origen, MAX_INTENTOS_LOGIN, MAX_INTENTOS_LOGIN_ORIGEN, true);
         if ($reserva === null) {
             $this->auditoriaModel->registrarEventoAuditoria(null, AuditoriaModel::ACCION_LOGIN_BLOQUEADO, 'usuario', null, ['huellaCorreo' => $huellaCorreo]);
             return self::RESULTADO_LIMITE_ALCANZADO;

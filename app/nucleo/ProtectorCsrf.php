@@ -18,6 +18,13 @@ final class ProtectorCsrf
     /** Clave dentro de $_SESSION. */
     private const CLAVE_SESION = 'tokenCsrf';
 
+    /**
+     * Encabezado para solicitudes AJAX/fetch (Fase III, prueba CSRF-06). PHP lo
+     * expone como HTTP_X_CSRF_TOKEN. Un sitio ajeno no puede añadir encabezados
+     * propios a una petición entre sitios sin permiso CORS, que este portal no da.
+     */
+    public const ENCABEZADO_TOKEN = 'X-CSRF-Token';
+
     /** Bytes aleatorios del token (32 bytes = 256 bits). */
     private const BYTES_TOKEN = 32;
 
@@ -75,6 +82,19 @@ final class ProtectorCsrf
      * @return void
      * @throws RuntimeException Si se usa sin sesión iniciada.
      */
+    /**
+     * Token recibido: el campo oculto del formulario o, si falta, el
+     * encabezado X-CSRF-Token. Nunca se lee de la URL (quedaría en historial,
+     * bitácoras del servidor y encabezado Referer).
+     *
+     * @param array<string, mixed> $datosFormulario Cuerpo de la solicitud ($_POST).
+     * @return mixed Valor recibido (se valida con validarTokenCsrf()).
+     */
+    public static function obtenerTokenRecibido(array $datosFormulario): mixed
+    {
+        return $datosFormulario[self::NOMBRE_CAMPO_TOKEN] ?? ($_SERVER['HTTP_X_CSRF_TOKEN'] ?? null);
+    }
+
     private static function exigirSesionActiva(): void
     {
         if (session_status() !== PHP_SESSION_ACTIVE) {

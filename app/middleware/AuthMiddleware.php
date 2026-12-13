@@ -60,6 +60,22 @@ final class AuthMiddleware
     }
 
     /**
+     * R-11: alguien abrió el inicio de sesión (u otra pantalla solo para
+     * visitantes) con una sesión ya abierta en este navegador. No se procesa
+     * nada: se avisa con qué cuenta sigue y cómo cambiar de cuenta.
+     *
+     * @param array<string, mixed> $usuarioActual Usuario de la sesión abierta.
+     * @return void
+     */
+    public function avisarSesionAbierta(array $usuarioActual): void
+    {
+        $this->gestorSesion->guardarMensajeFlash('aviso', sprintf(
+            'Ya hay una sesión abierta en este navegador con la cuenta %s. Si quiere entrar con otra cuenta, primero pulse "Cerrar sesión".',
+            (string) $usuarioActual['correo_electronico_usuario']
+        ));
+    }
+
+    /**
      * Exige una sesión autenticada.
      *
      * Para solicitudes GET recuerda la ruta para volver a ella tras el

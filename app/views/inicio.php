@@ -55,6 +55,8 @@ $identificadorEnmascarado = $identificador === ''
         <p class="mensaje mensaje-aviso">El envío de propuestas de avisos estará disponible en una próxima etapa del portal.</p>
     <?php endif; ?>
 
+    <p><a href="<?= Vista::escapar(Vista::url('/cuenta/contrasena')) ?>">Cambiar mi contraseña</a></p>
+
     <p class="texto-secundario">Por seguridad, su sesión se cierra después de <?= (int) $datosVista['minutosInactividad'] ?> minuto(s) sin actividad.</p>
 
     <form method="post" action="<?= Vista::escapar(Vista::url('/cerrar-sesion')) ?>">

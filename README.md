@@ -9,6 +9,22 @@ Stack: PHP 8.2+ · MariaDB 10.4+ · Apache (XAMPP) · HTML/CSS · JavaScript pro
 
 ---
 
+## Fase III · Fortalecimiento de seguridad (actividades 11 a 15, 12/12/2026)
+
+Entrega completa en [`docs/fase-iii/`](docs/fase-iii/README.md): un informe por actividad (amenaza, decisión, archivo y
+método, pruebas con resultado esperado y obtenido, entregables, límites y defensa oral). Las pruebas automáticas usan
+los **mismos identificadores del documento del docente** (`tests/pruebas-fase3.php`, dentro de la suite HTTP).
+
+| Actividad | Qué se agregó en esta fase | Pruebas |
+|---|---|---|
+| 11. Control de acceso | Denegar por defecto al registrar rutas (`Enrutador::agregarRuta()`); permisos explícitos para `/inicio` y `/codigos-recuperacion`; `herramientas/mapa-rutas.php` (mapa de rutas y matriz de permisos); R-11: con sesión abierta el login avisa y no cambia de cuenta | AUTHZ-01..06, R-11 |
+| 12. CSRF | Token también por encabezado `X-CSRF-Token` (AJAX) | CSRF-01..07 |
+| 13. XSS | Revisión automática de salidas y del JavaScript (no había salidas sin codificar) | XSS-01..06 |
+| 14. Contraseñas | **Cambiar mi contraseña** con la sesión iniciada (`/cuenta/contrasena`): contraseña actual, misma política, cierra las demás sesiones | PASS-01..07 |
+| 15. Fuerza bruta | **Retraso progresivo** por cuenta (2, 4, 8, 16 s) y `Retry-After` en las respuestas 429 | RATE-01..08 |
+
+Sin migraciones: basta con `git pull` en el servidor.
+
 ## Especificación 1.3 · Solicitud de acceso, activación y segundo factor
 
 > Implementa el documento *Especificación funcional, de seguridad y usabilidad del módulo de autenticación
@@ -245,7 +261,7 @@ las migraciones, la aplicación responde error 500.
 
 Entorno: Windows 11, PHP 8.3.30 (Laragon), MariaDB 11.5 local (base desechable `papc_db_pruebas`, cuenta de
 aplicación con los GRANT de `usuario-aplicacion.sql`), servidor embebido `php -S`.
-Resultado: **84/84** (21 unitarias, 45 de integración, 18 HTTP). Salida completa en `docs/evidencia-pruebas.txt`.
+Resultado: **103/103** (21 unitarias, 45 de integración, 37 HTTP, de ellas 19 de la Fase III). Salida completa en `docs/evidencia-pruebas.txt`.
 **No se ejecutaron en el XAMPP del servidor.**
 
 | AC | Caso | Prueba(s) | Resultado |

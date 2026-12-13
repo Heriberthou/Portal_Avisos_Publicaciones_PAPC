@@ -118,6 +118,23 @@ final class BaseDatosPruebas
     }
 
     /**
+     * Simula que pasaron $segundos desde los intentos registrados (los
+     * corre hacia atrás). Las personas no reintentan en el mismo segundo: sin
+     * esto, el retraso progresivo (actividad 15) frenaría pruebas que no tratan
+     * de él. El retraso se prueba aparte (RATE-02). NO es una vía de la aplicación.
+     *
+     * @param int $segundos Tiempo simulado.
+     * @return void
+     */
+    public function simularPasoDelTiempo(int $segundos): void
+    {
+        $sentencia = $this->obtenerConexionAdministrativa()->prepare(
+            'UPDATE intento_acceso SET fecha_intento_acceso = fecha_intento_acceso - INTERVAL :segundos SECOND'
+        );
+        $sentencia->execute(['segundos' => $segundos]);
+    }
+
+    /**
      * Fuerza el vencimiento de los enlaces de una cuenta o solicitud
      * (simula el paso del tiempo; NO es una vía de la aplicación).
      *

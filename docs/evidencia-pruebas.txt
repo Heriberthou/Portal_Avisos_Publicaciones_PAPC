@@ -1,5 +1,5 @@
 PAPC | Evidencia de pruebas automáticas
-Fecha: 2026-11-20 | Rama: feature/diseno | Especificación 1.3 + R-01 a R-09 + rediseño + SMTP + revisión de la política de contraseñas
+Fecha: 2026-12-12 | Rama: feature/diseno | Especificación 1.3 + R-01 a R-10 + rediseño + SMTP + Fase III (actividades 11 a 15)
 Entorno: Windows 11, PHP 8.3.30 (Laragon), MariaDB 11.5 en 127.0.0.1:3398 (base desechable papc_db_pruebas), servidor embebido php -S.
 Comando: php tests/ejecutar-pruebas.php todas
 
@@ -87,5 +87,24 @@ Comando: php tests/ejecutar-pruebas.php todas
 [PASA] P14c    AC-20: XSS reflejado e inyección SQL por formulario
 [PASA] P16     AC-23: archivos privados, correos de prueba y herramientas no accesibles por HTTP
 [PASA] P15b    AC-21: intentos repetidos por HTTP: 429 aun con la contraseña correcta
+[PASA] AUTHZ-01 Sin sesión a ruta protegida: se rechaza y no se ejecuta la acción
+[PASA] AUTHZ-02 Sesión con rol no permitido: 403 y denegación registrada
+[PASA] AUTHZ-03 Rol autorizado accede solo a lo permitido
+[PASA] AUTHZ-04 Cambiar IdUsuario/IdRecurso no da acceso a datos ajenos ni saca de su ámbito
+[PASA] AUTHZ-05 URL no visible en el menú: el servidor rechaza si no hay permiso
+[PASA] AUTHZ-06 Ruta sin regla explícita: se deniega por defecto
+[PASA] R-11    Con una sesión abierta, el login no cambia de cuenta en silencio: avisa y conserva la identidad
+[PASA] CSRF-01..05 POST válido se procesa; sin token, alterado, de otra sesión o por GET no cambian datos
+[PASA] CSRF-06 Solicitud tipo AJAX: el servidor valida el token del encabezado X-CSRF-Token
+[PASA] CSRF-07 Cookie de sesión: HttpOnly y SameSite=Lax; Secure solo con HTTPS (documentado)
+[PASA] XSS-01/03/05 Caracteres HTML reflejados en cuerpo y atributo se muestran como texto
+[PASA] XSS-02  Dato almacenado y mostrado después en otra sesión: no ejecuta contenido
+[PASA] XSS-04/06 DOM y revisión de sinks: sin innerHTML/eval y ninguna salida de datos sin codificar
+[PASA] PASS-01..05 Corta, frase larga, común, con espacios y más larga que el máximo (sin truncar)
+[PASA] PASS-06 El formulario permite pegar y autocompletar (gestores de contraseñas)
+[PASA] PASS-07 Cambio de contraseña: aplica la política, guarda solo el hash y cierra las otras sesiones
+[PASA] RATE-01..04 Bajo el umbral responde 401; luego retraso progresivo (429 + Retry-After), bloqueo temporal y recuperación
+[PASA] RATE-05/06/08 Otra IP no evade el límite por cuenta; una IP con muchas cuentas tiene su propio límite; dos instancias comparten contadores
+[PASA] RATE-07 Revisión de registros: no aparecen contraseñas, hashes ni tokens
 
-Total: 84 | Pasan: 84 | Fallan: 0
+Total: 103 | Pasan: 103 | Fallan: 0

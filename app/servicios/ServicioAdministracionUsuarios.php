@@ -539,7 +539,7 @@ final class ServicioAdministracionUsuarios
      */
     private function reautenticar(int $idUsuarioActor, string $contrasenaActor): string
     {
-        $reserva = $this->limitadorIntentos->reservarIntento(self::AMBITO_REAUTENTICACION, (string) $idUsuarioActor, Solicitud::obtenerOrigen(), MAX_INTENTOS_REAUTENTICACION, MAX_INTENTOS_LOGIN_ORIGEN);
+        $reserva = $this->limitadorIntentos->reservarIntento(self::AMBITO_REAUTENTICACION, (string) $idUsuarioActor, Solicitud::obtenerOrigen(), MAX_INTENTOS_REAUTENTICACION, MAX_INTENTOS_LOGIN_ORIGEN, true);
         if ($reserva === null) {
             return self::REAUTENTICACION_BLOQUEADA;
         }

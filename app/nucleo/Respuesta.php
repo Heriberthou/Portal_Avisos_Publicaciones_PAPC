@@ -21,8 +21,21 @@ final class Respuesta
         public readonly int $codigoEstado,
         public readonly ?string $nombreVista,
         public readonly array $datosVista,
-        public readonly ?string $rutaRedireccion
+        public readonly ?string $rutaRedireccion,
+        public readonly ?int $segundosReintento = null
     ) {
+    }
+
+    /**
+     * Copia de la respuesta con el encabezado Retry-After (Fase III,
+     * actividad 15): indica cuántos segundos esperar tras un 429.
+     *
+     * @param int $segundos Segundos (mínimo 1).
+     * @return self Respuesta nueva.
+     */
+    public function conReintentoEn(int $segundos): self
+    {
+        return new self($this->codigoEstado, $this->nombreVista, $this->datosVista, $this->rutaRedireccion, max(1, $segundos));
     }
 
     /**
@@ -79,6 +92,9 @@ final class Respuesta
     {
         self::aplicarEncabezadosSeguridad();
         http_response_code($this->codigoEstado);
+        if ($this->segundosReintento !== null) {
+            header('Retry-After: ' . $this->segundosReintento);
+        }
 
         if ($this->rutaRedireccion !== null) {
             header('Location: ' . Vista::url($this->rutaRedireccion));

@@ -86,8 +86,10 @@ return static function (MarcoPruebas $marco, BaseDatosPruebas $baseDatos): void 
         MarcoPruebas::afirmarIgual(ServicioCredenciales::RESULTADO_EXITO, $activar($correo, $contrasenaComun)['resultado'], "Activación de {$correo}");
     };
 
-    $iniciarComo = static function (string $correo, ?string $contrasena = null) use ($servicioAutenticacion, $reiniciarSesion, $contrasenaComun): string {
+    $iniciarComo = static function (string $correo, ?string $contrasena = null) use ($servicioAutenticacion, $reiniciarSesion, $contrasenaComun, $baseDatos): string {
         $reiniciarSesion();
+        // Una persona no reintenta en el mismo segundo (el retraso progresivo se prueba en RATE-02).
+        $baseDatos->simularPasoDelTiempo(30);
         return $servicioAutenticacion->iniciarSesion($correo, $contrasena ?? $contrasenaComun, '192.0.2.250');
     };
 
@@ -389,6 +391,7 @@ return static function (MarcoPruebas $marco, BaseDatosPruebas $baseDatos): void 
         $ultimoPaso = (int) $baseDatos->obtenerFilaUsuario('paula@ejemplo.mx')['ultimo_paso_mfa_usuario'];
         $codigoUsado = SegundoFactorTotp::calcularCodigo(SegundoFactorTotp::decodificarBase32($secretosTotp['paula@ejemplo.mx']), $ultimoPaso);
         MarcoPruebas::afirmarIgual(ServicioSegundoFactor::RESULTADO_CODIGO_INVALIDO, $servicioSegundoFactor->verificarCodigo($codigoUsado, '192.0.2.250'), 'Código ya usado rechazado');
+        $baseDatos->simularPasoDelTiempo(30);
         MarcoPruebas::afirmar(!isset($_SESSION['idUsuario']), 'Sin sesión');
         MarcoPruebas::afirmarIgual(ServicioSegundoFactor::RESULTADO_EXITO, $servicioSegundoFactor->verificarCodigo($codigoActual($secretosTotp['paula@ejemplo.mx'], 1), '192.0.2.250'), 'Código siguiente aceptado');
         MarcoPruebas::afirmar($gestorSesion->validarSesion() !== null, 'Sesión administrativa');
@@ -848,6 +851,7 @@ return static function (MarcoPruebas $marco, BaseDatosPruebas $baseDatos): void 
         $paula = $actor('paula@ejemplo.mx');
         $idArturo = (int) $baseDatos->obtenerFilaUsuario('arturo@ejemplo.mx')['id_usuario'];
         for ($intento = 1; $intento <= MAX_INTENTOS_REAUTENTICACION; $intento++) {
+            $baseDatos->simularPasoDelTiempo(30);
             $resultado = $servicioAdministracion->cambiarEstadoCuenta($paula, $idArturo, 'SUSPENDIDA', 'contraseña candidata ' . $intento);
             MarcoPruebas::afirmar(!$resultado['exito'] && str_contains($resultado['mensaje'], 'incorrecta'), "Intento {$intento} rechazado");
         }
@@ -904,6 +908,8 @@ return static function (MarcoPruebas $marco, BaseDatosPruebas $baseDatos): void 
             $limitador->reservarIntento('segundo-factor', $idPaula, '198.51.100.' . $peticion, MAX_INTENTOS_SEGUNDO_FACTOR, MAX_INTENTOS_LOGIN_ORIGEN);
         }
         $baseDatos->obtenerConexionAdministrativa()->exec("UPDATE usuario SET ultimo_paso_mfa_usuario = NULL WHERE id_usuario = {$idPaula}");
+        // Las cuatro peticiones siguen en curso, pero empezaron hace un momento (retraso progresivo: RATE-02).
+        $baseDatos->simularPasoDelTiempo(30);
         MarcoPruebas::afirmarIgual(ServicioSegundoFactor::RESULTADO_EXITO, $servicioSegundoFactor->verificarCodigo($codigoActual($secretosTotp['paula@ejemplo.mx']), '192.0.2.250'), 'El código correcto entra');
         MarcoPruebas::afirmarIgual($pendientes, $baseDatos->contar('SELECT COUNT(*) FROM intento_acceso'), 'Segundo factor: las reservas ajenas siguen registradas');
         $admitidas = 0;

@@ -60,6 +60,24 @@ final class RoleMiddleware
      * @return void
      * @throws ExcepcionHttp 401 para invitados en rutas que requieren cuenta; 403 si el rol no basta.
      */
+    /**
+     * @param string $permiso Nombre del permiso.
+     * @return bool true si está en la matriz (config/permisos.php).
+     */
+    public function existePermiso(string $permiso): bool
+    {
+        return isset($this->matrizPermisos[$permiso]);
+    }
+
+    /**
+     * @param string $permiso Nombre del permiso.
+     * @return list<string> Roles que lo tienen (vacío si no existe).
+     */
+    public function obtenerRolesConPermiso(string $permiso): array
+    {
+        return array_values($this->matrizPermisos[$permiso] ?? []);
+    }
+
     public function verificarPermiso(?array $usuarioActual, string $permiso): void
     {
         $rolUsuario = $usuarioActual['rol_usuario'] ?? null;

@@ -33,6 +33,8 @@ return [
 
     // Usuarios registrados (ALUMNO o PROFESOR por igual)
     'cerrar_sesion'                => ['USUARIO', 'ADMINISTRADOR', 'ADMINISTRADOR_PRINCIPAL'],
+    'ver_inicio'                   => ['USUARIO', 'ADMINISTRADOR', 'ADMINISTRADOR_PRINCIPAL'],
+    'cambiar_contrasena_propia'    => ['USUARIO', 'ADMINISTRADOR', 'ADMINISTRADOR_PRINCIPAL'],
     'administrar_perfil_propio'    => ['USUARIO', 'ADMINISTRADOR', 'ADMINISTRADOR_PRINCIPAL'],
     'gestionar_comentario_propio'  => ['USUARIO', 'ADMINISTRADOR', 'ADMINISTRADOR_PRINCIPAL'],
     'gestionar_favorito_propio'    => ['USUARIO', 'ADMINISTRADOR', 'ADMINISTRADOR_PRINCIPAL'],
@@ -50,6 +52,7 @@ return [
     'gestionar_estado_cuenta'      => ['ADMINISTRADOR', 'ADMINISTRADOR_PRINCIPAL'],
     'verificar_clasificacion'      => ['ADMINISTRADOR', 'ADMINISTRADOR_PRINCIPAL'],
     'consultar_bitacora'           => ['ADMINISTRADOR', 'ADMINISTRADOR_PRINCIPAL'],
+    'ver_codigos_recuperacion'     => ['ADMINISTRADOR', 'ADMINISTRADOR_PRINCIPAL'],
 
     // Exclusivo del administrador principal
     'asignar_rol_administrativo'   => ['ADMINISTRADOR_PRINCIPAL'],

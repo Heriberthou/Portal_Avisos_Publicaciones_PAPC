@@ -62,6 +62,36 @@ final class IntentoAccesoModel
     }
 
     /**
+     * Resumen de los intentos de un identificador en la ventana, sin contar
+     * una reserva concreta (la de la petición en curso). Los tiempos se
+     * calculan con NOW() de MariaDB, igual para todas las instancias.
+     *
+     * @param string $huellaCorreo HMAC del identificador.
+     * @param int $ventanaSegundos Ventana.
+     * @param int $idExcluido Reserva propia.
+     * @return array{intentos: int, segundosDesdeUltimo: int|null, segundosHastaLiberar: int|null}
+     */
+    public function resumirIntentosPorCorreo(string $huellaCorreo, int $ventanaSegundos, int $idExcluido): array
+    {
+        $sentencia = $this->conexion->prepare(
+            'SELECT COUNT(*) AS intentos,
+                    TIMESTAMPDIFF(SECOND, MAX(fecha_intento_acceso), NOW()) AS desde_ultimo,
+                    :ventanaSegundos - TIMESTAMPDIFF(SECOND, MIN(fecha_intento_acceso), NOW()) AS hasta_liberar
+             FROM intento_acceso
+             WHERE huella_correo_intento_acceso = :huellaCorreo AND id_intento_acceso <> :idExcluido
+               AND fecha_intento_acceso > NOW() - INTERVAL :ventanaSegundos2 SECOND'
+        );
+        $sentencia->execute(['huellaCorreo' => $huellaCorreo, 'ventanaSegundos' => $ventanaSegundos, 'ventanaSegundos2' => $ventanaSegundos, 'idExcluido' => $idExcluido]);
+        $fila = (array) $sentencia->fetch();
+        $intentos = (int) ($fila['intentos'] ?? 0);
+        return [
+            'intentos'             => $intentos,
+            'segundosDesdeUltimo'  => $intentos > 0 ? (int) $fila['desde_ultimo'] : null,
+            'segundosHastaLiberar' => $intentos > 0 ? (int) $fila['hasta_liberar'] : null,
+        ];
+    }
+
+    /**
      * @param string $huellaOrigen HMAC de la IP.
      * @param int $ventanaSegundos Antigüedad máxima considerada.
      * @return int Intentos fallidos recientes desde ese origen.

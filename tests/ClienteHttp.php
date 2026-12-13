@@ -33,9 +33,21 @@ final class ClienteHttp
      * @param array<string, string|array<string>> $campos Campos del formulario.
      * @return array{codigo: int, encabezados: string, cuerpo: string}
      */
-    public function enviar(string $ruta, array $campos): array
+    public function enviar(string $ruta, array $campos, array $encabezados = []): array
     {
-        return $this->ejecutar('POST', $ruta, http_build_query($campos));
+        return $this->ejecutar('POST', $ruta, http_build_query($campos), $encabezados);
+    }
+
+    /**
+     * Solicitud con un método cualquiera (p. ej. DELETE), para probar 405.
+     *
+     * @param string $metodo Método HTTP.
+     * @param string $ruta Ruta.
+     * @return array{codigo: int, encabezados: string, cuerpo: string}
+     */
+    public function solicitar(string $metodo, string $ruta): array
+    {
+        return $this->ejecutar($metodo, $ruta, null);
     }
 
     /**
@@ -85,7 +97,7 @@ final class ClienteHttp
      * @param string|null $cuerpoSolicitud Cuerpo urlencoded.
      * @return array{codigo: int, encabezados: string, cuerpo: string}
      */
-    private function ejecutar(string $metodo, string $ruta, ?string $cuerpoSolicitud): array
+    private function ejecutar(string $metodo, string $ruta, ?string $cuerpoSolicitud, array $encabezados = []): array
     {
         $manejador = curl_init($this->urlBase . $ruta);
         $opciones = [
@@ -104,6 +116,9 @@ final class ClienteHttp
         }
         if ($cuerpoSolicitud !== null) {
             $opciones[CURLOPT_POSTFIELDS] = $cuerpoSolicitud;
+        }
+        if ($encabezados !== []) {
+            $opciones[CURLOPT_HTTPHEADER] = $encabezados;
         }
         curl_setopt_array($manejador, $opciones);
         $respuestaCompleta = (string) curl_exec($manejador);

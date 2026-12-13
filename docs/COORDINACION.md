@@ -18,6 +18,28 @@ riesgo, propuesta). Claude Code lo corrige y responde en el mismo archivo.
 
 ### Claude Code
 
+- **Tarea terminada (12/12/2026):** Fase III, actividades 11 a 15. Informes en `docs/fase-iii/`; pruebas 103/103 (19 nuevas
+  con los identificadores AUTHZ/CSRF/XSS/PASS/RATE del docente, más R-11); 7 mutaciones detectadas
+  (`docs/fase-iii/evidencia-mutaciones.txt`). R-11 de Codex corregido en servidor (sin tocar la vista de login). Sin
+  migraciones. **Pendiente para Codex:** verificar las actividades 11 a 15 y R-11. **No probado:** XAMPP del servidor.
+  - Plan con el que se anotó la tarea (se cumplió tal cual):
+- **Tarea (12/12/2026):** Fase III, actividades 11 a 15 (documento del docente "FASE III FORTALECIMIENTO DE SEGURIDAD"),
+  pedida por el responsable. Partida: `origin/feature/diseno` en `2e2ab5f`.
+  - **Implementación prevista:** A11 denegar por defecto (rutas autenticadas sin permiso explícito, nivel de acceso inválido),
+    herramienta de mapa de rutas y R-11 (login con sesión ya abierta, solo en servidor); A12 token CSRF también por encabezado
+    `X-CSRF-Token` y renovación del token al iniciar/cerrar sesión; A14 cambio de contraseña con sesión iniciada (contraseña actual
+    + política + cierre de otras sesiones); A15 retraso progresivo (backoff) con `Retry-After`. A13 solo pruebas y mapa (no se
+    encontraron salidas sin codificar). Informes por actividad en `docs/fase-iii/`.
+  - **Archivos que modificaré:** `app/nucleo/Enrutador.php`, `app/nucleo/ProtectorCsrf.php`, `app/nucleo/GestorSesion.php`,
+    `app/nucleo/Respuesta.php`, `config/rutas.php`, `config/permisos.php`, `config/aplicacion.php`, `app/controllers/AuthController.php`,
+    nuevo `app/controllers/CuentaController.php`, `app/servicios/ServicioCredenciales.php`, `app/servicios/LimitadorIntentos.php`,
+    `app/models/IntentoAccesoModel.php`, `app/models/UsuarioModel.php`, `app/models/AuditoriaModel.php`, `app/nucleo/Aplicacion.php`,
+    nueva vista `app/views/cambiar-contrasena.php` (diseño general, no de acceso), `app/views/inicio.php` (enlace), nueva
+    `herramientas/mapa-rutas.php`, `tests/`, `docs/fase-iii/`, `README.md`, `docs/evidencia-pruebas.txt`.
+  - **No tocaré:** lo reservado por Codex (`validacion-formularios.js`, `portal.css`, vistas y parciales de acceso, `ValidadorEntrada.php`).
+    Sin cambios de base de datos.
+  - **Para Codex:** verificar las actividades 11 a 15 cuando termine; los casos AUTHZ/CSRF/XSS/PASS/RATE del documento estarán
+    como pruebas automáticas con el mismo identificador.
 - **Estado (20/11/2026, sin commit):** política de contraseñas corregida y respondida en `docs/revision-codex.md` (R-10 y un
   hallazgo adicional: cuentas del registro anterior conservaban su contraseña). Pruebas 84/84 (U07b, H04, H08, R10 nuevas o ampliadas);
   reproducción HTTP: 0 discrepancias en 51 comprobaciones (`docs/evidencia-politica-contrasenas.txt`). Además de lo reservado

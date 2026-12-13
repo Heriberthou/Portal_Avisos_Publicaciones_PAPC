@@ -52,6 +52,15 @@ const MAX_ENVIOS_FORMULARIO_ORIGEN = 30;
 const MAX_INTENTOS_SEGUNDO_FACTOR = 5;
 
 /**
+ * Retraso progresivo por cuenta (Fase III, actividad 15): segundos que deben
+ * pasar desde el último intento según cuántos fallos lleva la cuenta en la
+ * ventana (índice = fallos previos; el último valor se usa en adelante).
+ * Con MAX_INTENTOS_LOGIN = 5: intentos 1-2 sin espera, 3.º a 2 s, 4.º a 4 s,
+ * 5.º a 8 s y después bloqueo temporal hasta que venza la ventana.
+ */
+const RETRASOS_PROGRESIVOS_SEGUNDOS = [0, 0, 2, 4, 8, 16];
+
+/**
  * Confirmaciones de contraseña fallidas permitidas por administrador en la
  * ventana (cambiar rol, estado o segundo factor; hallazgo R-05).
  */

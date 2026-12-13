@@ -328,7 +328,7 @@ final class ServicioSegundoFactor
      */
     private function reservarIntento(int $idUsuario, string $origen): ?int
     {
-        $reserva = $this->limitadorIntentos->reservarIntento(self::AMBITO_LIMITE, (string) $idUsuario, $origen, MAX_INTENTOS_SEGUNDO_FACTOR, MAX_INTENTOS_LOGIN_ORIGEN);
+        $reserva = $this->limitadorIntentos->reservarIntento(self::AMBITO_LIMITE, (string) $idUsuario, $origen, MAX_INTENTOS_SEGUNDO_FACTOR, MAX_INTENTOS_LOGIN_ORIGEN, true);
         if ($reserva === null) {
             $this->gestorSesion->limpiarSegundoFactorPendiente();
             $this->auditoriaModel->registrarEventoAuditoria($idUsuario, AuditoriaModel::ACCION_LOGIN_BLOQUEADO, 'usuario', $idUsuario, ['etapa' => 'SEGUNDO_FACTOR']);

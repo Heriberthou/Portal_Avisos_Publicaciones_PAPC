@@ -23,6 +23,13 @@ final class ServicioCredenciales
     public const RESULTADO_CONTRASENA_RECHAZADA = 'CONTRASENA_RECHAZADA';
     public const RESULTADO_RECIBIDA = 'RECIBIDA';
     public const RESULTADO_LIMITE_ALCANZADO = 'LIMITE_ALCANZADO';
+    public const RESULTADO_CONTRASENA_ACTUAL_INCORRECTA = 'CONTRASENA_ACTUAL_INCORRECTA';
+
+    /** La contraseña nueva no puede ser la misma que la actual. */
+    public const MENSAJE_MISMA_CONTRASENA = 'La contraseña nueva debe ser distinta de la actual.';
+
+    /** Ámbito del límite de intentos al cambiar la contraseña con sesión. */
+    private const AMBITO_CAMBIO = 'cambio-contrasena';
 
     private const AMBITO_LIMITE = 'recuperacion';
 
@@ -200,5 +207,79 @@ final class ServicioCredenciales
             throw $excepcion;
         }
         return ['resultado' => self::RESULTADO_EXITO, 'error' => null];
+    }
+    /**
+     * Segundos que debe esperar quien recibió RESULTADO_LIMITE_ALCANZADO
+     * (retraso progresivo o bloqueo temporal; para el encabezado Retry-After).
+     *
+     * @return int Segundos.
+     */
+    public function segundosParaReintentar(): int
+    {
+        return $this->limitadorIntentos->segundosParaReintentar();
+    }
+    /**
+     * Cambio de contraseña con la sesión iniciada (Fase III, actividad 14,
+     * prueba PASS-07).
+     *
+     * Orden: límite de intentos (se reserva antes de comprobar, R-06) ->
+     * contraseña actual -> política de la nueva -> guardar el hash nuevo,
+     * cerrar las demás sesiones (versión de sesión + 1) e invalidar enlaces
+     * de recuperación pendientes. Un error en la contraseña NUEVA no cuenta
+     * como intento fallido: no es adivinar un secreto.
+     *
+     * @param int $idUsuario Cuenta de la sesión actual (nunca un id del formulario).
+     * @param string|null $contrasenaActual Contraseña actual.
+     * @param string|null $contrasenaNueva Contraseña nueva.
+     * @param string $origen IP del cliente.
+     * @return array{resultado: string, error: string|null, usuario: array<string, mixed>|null}
+     */
+    public function cambiarContrasena(int $idUsuario, ?string $contrasenaActual, ?string $contrasenaNueva, string $origen): array
+    {
+        $usuario = $this->usuarioModel->obtenerUsuarioPorId($idUsuario);
+        if ($usuario === null || !UsuarioModel::puedeIniciarSesion($usuario)) {
+            return ['resultado' => self::RESULTADO_CONTRASENA_ACTUAL_INCORRECTA, 'error' => null, 'usuario' => null];
+        }
+        $reserva = $this->limitadorIntentos->reservarIntento(self::AMBITO_CAMBIO, (string) $idUsuario, $origen, MAX_INTENTOS_REAUTENTICACION, MAX_INTENTOS_LOGIN_ORIGEN, true);
+        if ($reserva === null) {
+            $this->auditoriaModel->registrarEventoAuditoria($idUsuario, AuditoriaModel::ACCION_LOGIN_BLOQUEADO, 'usuario', $idUsuario, ['etapa' => 'CAMBIO_CONTRASENA']);
+            return ['resultado' => self::RESULTADO_LIMITE_ALCANZADO, 'error' => null, 'usuario' => null];
+        }
+        $hashActual = $this->usuarioModel->obtenerHashContrasena($idUsuario);
+        if (!is_string($hashActual) || $hashActual === '' || !GestorContrasenas::verificar((string) $contrasenaActual, $hashActual)) {
+            // La reserva queda como intento fallido.
+            $this->auditoriaModel->registrarEventoAuditoria($idUsuario, AuditoriaModel::ACCION_CAMBIO_CONTRASENA_FALLIDO, 'usuario', $idUsuario);
+            return ['resultado' => self::RESULTADO_CONTRASENA_ACTUAL_INCORRECTA, 'error' => null, 'usuario' => null];
+        }
+        $this->limitadorIntentos->liberarReserva($reserva);
+
+        $errorContrasena = PoliticaContrasenas::validarNuevaContrasena($contrasenaNueva, [
+            $usuario['correo_electronico_usuario'],
+            $usuario['nombres_usuario'],
+            $usuario['apellido_paterno_usuario'],
+            $usuario['apellido_materno_usuario'],
+            $usuario['identificador_institucional_usuario'],
+        ]) ?? (GestorContrasenas::verificar((string) $contrasenaNueva, $hashActual) ? self::MENSAJE_MISMA_CONTRASENA : null);
+        if ($errorContrasena !== null) {
+            return ['resultado' => self::RESULTADO_CONTRASENA_RECHAZADA, 'error' => $errorContrasena, 'usuario' => null];
+        }
+
+        $hashNuevo = GestorContrasenas::generarHash((string) $contrasenaNueva);
+        $this->conexion->beginTransaction();
+        try {
+            if (!$this->usuarioModel->restablecerContrasena($idUsuario, $hashNuevo)) {
+                $this->conexion->rollBack();
+                return ['resultado' => self::RESULTADO_CONTRASENA_ACTUAL_INCORRECTA, 'error' => null, 'usuario' => null];
+            }
+            $this->tokenCuentaModel->invalidarTokens($idUsuario, TokenCuentaModel::FINALIDAD_RECUPERACION);
+            $this->auditoriaModel->registrarEventoAuditoria($idUsuario, AuditoriaModel::ACCION_CONTRASENA_CAMBIADA, 'usuario', $idUsuario);
+            $this->conexion->commit();
+        } catch (Throwable $excepcion) {
+            if ($this->conexion->inTransaction()) {
+                $this->conexion->rollBack();
+            }
+            throw $excepcion;
+        }
+        return ['resultado' => self::RESULTADO_EXITO, 'error' => null, 'usuario' => $this->usuarioModel->obtenerUsuarioPorId($idUsuario)];
     }
 }

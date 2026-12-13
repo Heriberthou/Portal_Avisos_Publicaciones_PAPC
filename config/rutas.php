@@ -29,6 +29,7 @@ return static function (Enrutador $enrutador, array $dependencias): void {
     $solicitud = $dependencias['solicitudAccesoController'];
     $activacion = $dependencias['activacionController'];
     $recuperacion = $dependencias['recuperacionController'];
+    $cuenta = $dependencias['cuentaController'];
     $adminSolicitudes = $dependencias['administracionSolicitudesController'];
     $adminUsuarios = $dependencias['adminUsuarioController'];
 
@@ -41,7 +42,7 @@ return static function (Enrutador $enrutador, array $dependencias): void {
     $enrutador->agregarRuta('GET', '/iniciar-sesion', [$auth, 'mostrarFormularioLogin'], Enrutador::ACCESO_SOLO_INVITADO, 'iniciar_sesion');
     $enrutador->agregarRuta('POST', '/iniciar-sesion', [$auth, 'procesarLogin'], Enrutador::ACCESO_SOLO_INVITADO, 'iniciar_sesion');
     $enrutador->agregarRuta('POST', '/cerrar-sesion', [$auth, 'cerrarSesion'], Enrutador::ACCESO_AUTENTICADO, 'cerrar_sesion');
-    $enrutador->agregarRuta('GET', '/inicio', [$auth, 'mostrarInicio'], Enrutador::ACCESO_AUTENTICADO);
+    $enrutador->agregarRuta('GET', '/inicio', [$auth, 'mostrarInicio'], Enrutador::ACCESO_AUTENTICADO, 'ver_inicio');
 
     // Pantalla H: segundo factor (antes de que exista sesión autenticada).
     $enrutador->agregarRuta('GET', '/verificar-segundo-factor', [$segundoFactor, 'mostrarVerificacion'], Enrutador::ACCESO_SOLO_INVITADO);
@@ -49,7 +50,7 @@ return static function (Enrutador $enrutador, array $dependencias): void {
     $enrutador->agregarRuta('GET', '/configurar-segundo-factor', [$segundoFactor, 'mostrarConfiguracion'], Enrutador::ACCESO_SOLO_INVITADO);
     $enrutador->agregarRuta('POST', '/configurar-segundo-factor', [$segundoFactor, 'procesarConfiguracion'], Enrutador::ACCESO_SOLO_INVITADO);
     $enrutador->agregarRuta('POST', '/configurar-segundo-factor/enlace', [$segundoFactor, 'solicitarEnlace'], Enrutador::ACCESO_SOLO_INVITADO);
-    $enrutador->agregarRuta('GET', '/codigos-recuperacion', [$segundoFactor, 'mostrarCodigosRecuperacion'], Enrutador::ACCESO_AUTENTICADO);
+    $enrutador->agregarRuta('GET', '/codigos-recuperacion', [$segundoFactor, 'mostrarCodigosRecuperacion'], Enrutador::ACCESO_AUTENTICADO, 'ver_codigos_recuperacion');
 
     // Pantallas C y D: solicitar acceso y verificar el correo.
     $enrutador->agregarRuta('GET', '/registro', [$solicitud, 'redirigirRegistroAnterior'], Enrutador::ACCESO_PUBLICO);
@@ -70,6 +71,10 @@ return static function (Enrutador $enrutador, array $dependencias): void {
     $enrutador->agregarRuta('POST', '/recuperar-contrasena', [$recuperacion, 'procesarRecuperacion'], Enrutador::ACCESO_SOLO_INVITADO);
     $enrutador->agregarRuta('GET', '/restablecer-contrasena', [$recuperacion, 'mostrarRestablecimiento'], Enrutador::ACCESO_PUBLICO);
     $enrutador->agregarRuta('POST', '/restablecer-contrasena', [$recuperacion, 'procesarRestablecimiento'], Enrutador::ACCESO_PUBLICO);
+
+    // Cambiar la contraseña con la sesión iniciada (Fase III, actividad 14).
+    $enrutador->agregarRuta('GET', '/cuenta/contrasena', [$cuenta, 'mostrarCambioContrasena'], Enrutador::ACCESO_AUTENTICADO, 'cambiar_contrasena_propia');
+    $enrutador->agregarRuta('POST', '/cuenta/contrasena', [$cuenta, 'procesarCambioContrasena'], Enrutador::ACCESO_AUTENTICADO, 'cambiar_contrasena_propia');
 
     // Pantalla E: bandeja de solicitudes (ADMINISTRADOR y PRINCIPAL).
     $enrutador->agregarRuta('GET', '/admin/solicitudes', [$adminSolicitudes, 'listarSolicitudes'], Enrutador::ACCESO_AUTENTICADO, 'revisar_solicitudes');
