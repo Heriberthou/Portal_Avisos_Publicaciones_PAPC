@@ -1,0 +1,43 @@
+PAPC | Fase III | Prueba de mutación (12/12/2026)
+Cada mutación reintroduce a propósito el defecto que un control evita; se ejecuta la suite HTTP y se restaura el código.
+Script: mutaciones aplicadas una por una sobre la copia local; entorno PHP 8.3.30 + MariaDB 11.5 (base desechable).
+
+M1 deny-default  : Enrutador acepta una ruta autenticada sin permiso declarado
+M2 sin-csrf      : Enrutador no valida el token en POST
+M3 sin-encabezado: ProtectorCsrf ignora X-CSRF-Token
+M4 sin-retraso   : LimitadorIntentos no aplica el retraso progresivo
+M5 sin-actual    : el cambio de contraseña no verifica la contraseña actual
+M6 sin-aviso     : con sesión abierta el login redirige sin avisar (R-11)
+M7 sin-escapar   : el motivo de rechazo se imprime sin Vista::escapar()
+
+M1-deny-default aplicada en app/nucleo/Enrutador.php
+[FALLA] AUTHZ-06 Ruta sin regla explícita: se deniega por defecto
+Total: 37 | Pasan: 36 | Fallan: 1
+M2-sin-csrf aplicada en app/nucleo/Enrutador.php
+[FALLA] P13b    AC-19: POST sin token CSRF válido se rechaza y no cambia datos
+[FALLA] P11b    AC-05/AC-15: un USUARIO recibe 403 en la bandeja, al aprobar y en la sección del principal
+[FALLA] CSRF-01..05 POST válido se procesa; sin token, alterado, de otra sesión o por GET no cambian datos
+[FALLA] CSRF-06 Solicitud tipo AJAX: el servidor valida el token del encabezado X-CSRF-Token
+Total: 37 | Pasan: 33 | Fallan: 4
+M3-sin-encabezado aplicada en app/nucleo/ProtectorCsrf.php
+[FALLA] CSRF-06 Solicitud tipo AJAX: el servidor valida el token del encabezado X-CSRF-Token
+Total: 37 | Pasan: 36 | Fallan: 1
+M4-sin-retraso aplicada en app/servicios/LimitadorIntentos.php
+[FALLA] RATE-01..04 Bajo el umbral responde 401; luego retraso progresivo (429 + Retry-After), bloqueo temporal y recupe
+Total: 37 | Pasan: 36 | Fallan: 1
+M5-sin-actual aplicada en app/servicios/ServicioCredenciales.php
+[FALLA] PASS-07 Cambio de contraseña: aplica la política, guarda solo el hash y cierra las otras sesiones
+Total: 37 | Pasan: 36 | Fallan: 1
+M6-sin-aviso aplicada en app/nucleo/Enrutador.php
+[FALLA] R-11    Con una sesión abierta, el login no cambia de cuenta en silencio: avisa y conserva la identidad
+Total: 37 | Pasan: 36 | Fallan: 1
+M7-sin-escapar aplicada en app/views/admin/solicitud-detalle.php
+[FALLA] XSS-02  Dato almacenado y mostrado después en otra sesión: no ejecuta contenido
+[FALLA] XSS-04/06 DOM y revisión de sinks: sin innerHTML/eval y ninguna salida de datos sin codificar
+Total: 37 | Pasan: 35 | Fallan: 2
+restaurado app/nucleo/Enrutador.php
+restaurado app/nucleo/ProtectorCsrf.php
+restaurado app/servicios/LimitadorIntentos.php
+restaurado app/servicios/ServicioCredenciales.php
+restaurado app/views/admin/solicitud-detalle.php
+FIN
